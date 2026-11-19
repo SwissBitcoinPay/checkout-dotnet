@@ -1,0 +1,4 @@
+# Text files in LF everywhere: the pinned copy of the specification is checked byte for byte
+# (spec/PIN.json), and a checkout on Windows must not change it.
+* text=auto eol=lf
+*.png binary

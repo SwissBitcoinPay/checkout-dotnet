@@ -1,0 +1,44 @@
+# Pull requests that keep the actions, the packages and the SDK up to date: one pull request per
+# ecosystem, grouping all its updates. Each waits a week after a release (cooldown): time for a
+# compromised release to be found and pulled before it reaches this repository.
+version: 2
+updates:
+  # The SHA-pinned actions of .github/workflows/, in one pull request.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The packages, pinned exactly in Directory.Packages.props, and their lockfiles, in one pull
+  # request.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      nuget:
+        patterns: ["*"]
+    ignore:
+      # The lowest version the library's target (net8.0) takes, on purpose (README.md,
+      # "Dependencies"): a host brings its own, later one, and a plugin that carried a later one
+      # than its host's would not load beside it. Its patches only.
+      - dependency-name: Microsoft.Extensions.Logging.Abstractions
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  # The SDK of global.json, in one pull request (the CI's other SDKs, in ci.yml, follow by hand).
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      dotnet-sdk:
+        patterns: ["*"]

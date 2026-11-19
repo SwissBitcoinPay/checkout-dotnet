@@ -1,0 +1,102 @@
+name: Release
+
+# A maintainer pushes tag vX.Y.Z (= the package's <Version>, on main): the package is checked
+# again, then pushed to nuget.org as Sattleme.Checkout from a job a maintainer approves (the
+# protected environment `nuget`), with NuGet's trusted publishing: no stored key. Never from a
+# development or agent session (checkout-spec's PORTING.md, "Releases").
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  # Before the environment gate, so reviewers are only asked to approve valid releases.
+  verify-tag:
+    name: Verify release tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Use the runner's own temporary directory
+        run: echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Tag must match the package's version
+        run: |
+          version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/Sattleme.Checkout/Sattleme.Checkout.csproj)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the package's version (v$version)."
+            exit 1
+          fi
+      - name: Tagged commit must be on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$GITHUB_REF_NAME points to a commit that is not on main."
+            exit 1
+          fi
+
+  publish:
+    name: Push to nuget.org (Sattleme.Checkout)
+    needs: [checks, verify-tag]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # The protected environment (required reviewers: a maintainer approves each release; deployment
+    # tags: v*). nuget.org trusts this job alone, with no stored key (trusted publishing, OIDC): the
+    # package's trusted publishing policy on nuget.org names sattleme/checkout-dotnet, release.yml
+    # and the environment nuget; NUGET_USER, a variable of the environment, is the nuget.org account
+    # that owns the package.
+    environment: nuget
+    permissions:
+      contents: read
+      # The OIDC token NuGet exchanges for a short-lived API key.
+      id-token: write
+    env:
+      CI: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+    steps:
+      - name: Use the runner's own temporary directory
+        run: |
+          {
+            echo "TMPDIR=$RUNNER_TEMP"
+            echo "DOTNET_INSTALL_DIR=$RUNNER_TEMP/dotnet"
+            echo "DOTNET_CLI_HOME=$RUNNER_TEMP/dotnet-home"
+            echo "NUGET_PACKAGES=$RUNNER_TEMP/nuget/packages"
+          } >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The SDK of global.json, exactly (as ci.yml).
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.100
+      # From the lockfile (locked mode, CI=true), at this very commit: deterministic, its sources
+      # linked to this repository (SourceLink).
+      - name: Package
+        run: |
+          dotnet pack src/Sattleme.Checkout -c Release -o "$RUNNER_TEMP/package"
+          ls -l "$RUNNER_TEMP/package"
+      - name: NuGet login (trusted publishing)
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      # The package and its symbols (.snupkg, pushed with it).
+      - name: Push to nuget.org
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push "$RUNNER_TEMP/package/Sattleme.Checkout.${GITHUB_REF_NAME#v}.nupkg" \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json

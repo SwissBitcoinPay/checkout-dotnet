@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The library (net8.0) on every runtime it supports: ./check.sh and CI run each. -->
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Sattleme.Checkout.Tests</RootNamespace>
+    <!-- Test names are sentences, test classes are public for xUnit and need no documentation. -->
+    <NoWarn>$(NoWarn);CS1591;CA1707;CA1515;CA1861</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sattleme.Checkout/Sattleme.Checkout.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- BIP-340's own test vectors (Bip340Tests), with their license. -->
+    <None Include="Vectors/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The check of the pinned copy of the specification, as tools/Sattleme.Checkout.Spec runs it. -->
+    <Compile Include="../../tools/Sattleme.Checkout.Spec/SpecCopy.cs" Link="Spec/SpecCopy.cs" />
+  </ItemGroup>
+
+</Project>
