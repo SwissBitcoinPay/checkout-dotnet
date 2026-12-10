@@ -5,7 +5,7 @@
   -->
   <ItemGroup Label="The library">
     <!-- secp256k1 (BIP-340 Schnorr, x-only keys, lift_x, ECDH): a C# port of libsecp256k1. -->
-    <PackageVersion Include="NBitcoin.Secp256k1" Version="4.0.4" />
+    <PackageVersion Include="NBitcoin.Secp256k1" Version="4.0.5" />
     <!-- ILogger: the lowest version the library's target (net8.0) takes; hosts bring their own. -->
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
   </ItemGroup>
