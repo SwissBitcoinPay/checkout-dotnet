@@ -13,9 +13,9 @@
       },
       "NBitcoin.Secp256k1": {
         "type": "Direct",
-        "requested": "[4.0.4, )",
-        "resolved": "4.0.4",
-        "contentHash": "EyDSQs2lG6dUNm5rB+saLfcPaxGtwd5+T9uANfgOy15pNGBj5Qqwquvds4o7QZMaKwDk39FfYCgWbc/7yE8tGA=="
+        "requested": "[4.0.5, )",
+        "resolved": "4.0.5",
+        "contentHash": "rFr0RiirN619Ln9GBrtYsDfkWlseb/wQImSurdEVErfAXSmM7xPS86oRijg3kWygGgWJICZS5aUspwOvrkwq2Q=="
       },
       "Microsoft.Extensions.DependencyInjection.Abstractions": {
         "type": "Transitive",
