@@ -634,8 +634,8 @@ its answers: `http` is allowed for the local ranges only, and is as safe as that
 
 ## Security
 
-- **secp256k1** is `NBitcoin.Secp256k1` 4.0.4, a C# port of libsecp256k1
-  ([its source](https://github.com/MetacoSA/NBitcoin/tree/NBitcoin.Secp256k1/v4.0.4/NBitcoin/Secp256k1)),
+- **secp256k1** is `NBitcoin.Secp256k1` 4.0.5, a C# port of libsecp256k1
+  ([its source](https://github.com/MetacoSA/NBitcoin/tree/NBitcoin.Secp256k1/v4.0.5/NBitcoin/Secp256k1)),
   which ports libsecp256k1's constant-time algorithms. A BIP-340 signature multiplies the generator
   by its nonce with `ecmult_gen` (`ECMultGenContext.MultGen`): the scalar blinded, each entry of its
   table taken by a conditional move over the whole table, never by an index or a branch on the
@@ -707,7 +707,7 @@ builder.Services.AddSingleton(services => new SattlemeClient(new SattlemeClientO
 
 | Package                                     | Version | Why                                                                                                                                                                                             |
 | ------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NBitcoin.Secp256k1`                        | 4.0.4   | secp256k1: BIP-340 Schnorr signatures (with 32 fresh random bytes of auxiliary data) and their verification, x-only keys, `lift_x`, ECDH for NIP-44. A C# port of libsecp256k1, maintained. |
+| `NBitcoin.Secp256k1`                        | 4.0.5   | secp256k1: BIP-340 Schnorr signatures (with 32 fresh random bytes of auxiliary data) and their verification, x-only keys, `lift_x`, ECDH for NIP-44. A C# port of libsecp256k1, maintained. |
 | `Microsoft.Extensions.Logging.Abstractions` | 8.0.3   | `ILogger` for the warnings. The lowest version the library's `net8.0` target takes: a host brings its own, later one. It brings `Microsoft.Extensions.DependencyInjection.Abstractions` 8.0.2. |
 
 Everything else is .NET's own: HTTP (`SocketsHttpHandler`), WebSockets (`ClientWebSocket`),
@@ -761,7 +761,7 @@ conformance vectors; the invoices they store are the same JSON.
 ./check.sh # the pinned specification, format, build (analyzers, warnings as errors), tests on .NET 8, 9, 10 and 11, package
 ```
 
-It needs the .NET SDK of `global.json` (11.0.100 or a later feature band) and the .NET 8, 9, 10 and 11
+It needs the .NET SDK of `global.json` (11.0.101 or a later feature band) and the .NET 8, 9, 10 and 11
 runtimes. The tests run local Nostr relays and fakes of breez.tips, of the rate sources, of the
 explorers (mempool.space and a merchant's Bitcoin node, REST and WebSocket) and of BlockCypher: no
 network. One test class or method:
