@@ -78,9 +78,14 @@ jobs:
         with:
           persist-credentials: false
       # The SDK of global.json, exactly (as ci.yml).
+      - name: The SDK version of global.json
+        id: sdk
+        run: |
+          version="$(jq -er .sdk.version global.json)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 11.0.100
+          dotnet-version: ${{ steps.sdk.outputs.version }}
       # From the lockfile (locked mode, CI=true), at this very commit: deterministic, its sources
       # linked to this repository (SourceLink).
       - name: Package
